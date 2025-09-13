@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/server/agent-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/api-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/auth-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/claim-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/config-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/customer-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/eureka-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/notification-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/policy-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/server/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

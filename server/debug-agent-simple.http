@@ -1,0 +1,48 @@
+### ===========================================
+### SIMPLE AGENT SERVICE DEBUG (FIXED)
+### ===========================================
+
+@baseUrl = http://localhost:8080
+@directAgentUrl = http://localhost:8085
+@adminToken = YOUR_ADMIN_JWT_TOKEN_HERE
+
+### 1. First, get all agents to see current state
+GET {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+
+### 2. Create a test agent to deactivate
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Test Agent for Deactivation",
+    "email": "test.deactivate@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 Test Street",
+    "licenseNumber": "DEACT123",
+    "specialization": "Test Insurance",
+    "commissionRate": 0.05
+}
+
+### 3. Test deactivate (replace {agentId} with ID from step 2)
+POST {{baseUrl}}/api/agents/{agentId}/deactivate
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+### 4. Now test filtering - should show only active agents (without the deactivated one)
+GET {{baseUrl}}/api/agents?active=true
+Authorization: Bearer {{adminToken}}
+
+### 5. Test filtering - should show only inactive agents (with the deactivated one)
+GET {{baseUrl}}/api/agents?active=false
+Authorization: Bearer {{adminToken}}
+
+### 6. Test activate the agent back
+POST {{baseUrl}}/api/agents/{agentId}/activate
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+### 7. Verify it's active again
+GET {{baseUrl}}/api/agents?active=true
+Authorization: Bearer {{adminToken}} 

@@ -1,0 +1,46 @@
+### ===========================================
+### DEBUG: AGENT FILTERING TEST
+### ===========================================
+
+@baseUrl = http://localhost:8080
+@adminToken = YOUR_ADMIN_JWT_TOKEN_HERE
+
+### 1. First, let's see all agents in database
+GET {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+
+### 2. Test with active=true (should show only active agents)
+GET {{baseUrl}}/api/agents?active=true
+Authorization: Bearer {{adminToken}}
+
+### 3. Test with active=false (should show only inactive agents)
+GET {{baseUrl}}/api/agents?active=false
+Authorization: Bearer {{adminToken}}
+
+### 4. Create a test agent first
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Test Agent for Filtering",
+    "email": "test.filter@insurance.com",
+    "phone": "+1111111111",
+    "address": "123 Test Street",
+    "licenseNumber": "TEST123",
+    "specialization": "Test Insurance",
+    "commissionRate": 0.05
+}
+
+### 5. Get the agent ID from above response, then deactivate it
+### Replace {agentId} with the actual ID from step 4 response
+POST {{baseUrl}}/api/agents/{agentId}/deactivate
+Authorization: Bearer {{adminToken}}
+
+### 6. Now test filtering again - should show the deactivated agent
+GET {{baseUrl}}/api/agents?active=false
+Authorization: Bearer {{adminToken}}
+
+### 7. And this should NOT show the deactivated agent
+GET {{baseUrl}}/api/agents?active=true
+Authorization: Bearer {{adminToken}} 

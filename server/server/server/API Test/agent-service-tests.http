@@ -1,0 +1,489 @@
+### ===========================================
+### AGENT SERVICE API TESTS
+### Base URL: http://localhost:8080/api/agents
+### ===========================================
+
+### Variables (Replace with actual JWT tokens)
+@baseUrl = http://localhost:8080
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+@agentToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+### ===========================================
+### 1. AGENT PROFILE CREATION (ADMIN ONLY)
+### ===========================================
+
+### 1.1 Create Life Insurance Agent (ADMIN)
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Jane Smith",
+    "email": "jane.smith@insurance.com",
+    "phone": "+1234567890",
+    "address": "456 Agent Street, Insurance City, IC 12345",
+    "licenseNumber": "LIC123456",
+    "specialization": "Life Insurance",
+    "commissionRate": 0.05
+}
+
+### 1.2 Create Health Insurance Agent (ADMIN)
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Bob Johnson",
+    "email": "bob.johnson@insurance.com",
+    "phone": "+1987654321",
+    "address": "789 Health Ave, Medical City, MC 67890",
+    "licenseNumber": "LIC789012",
+    "specialization": "Health Insurance",
+    "commissionRate": 0.04
+}
+
+### 1.3 Create Auto Insurance Agent (ADMIN)
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Alice Brown",
+    "email": "alice.brown@insurance.com",
+    "phone": "+1555666777",
+    "address": "321 Auto Lane, Vehicle Town, VT 13579",
+    "licenseNumber": "LIC345678",
+    "specialization": "Auto Insurance",
+    "commissionRate": 0.06
+}
+
+### ===========================================
+### 2. AGENT PROFILE RETRIEVAL
+### ===========================================
+
+### 2.1 Get Own Agent Profile (AGENT)
+GET {{baseUrl}}/api/agents/profile
+Authorization: Bearer {{agentToken}}
+
+### 2.2 Get All Agents (ADMIN)
+GET {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+
+### 2.3 Get All Agents (AGENT)
+GET {{baseUrl}}/api/agents
+Authorization: Bearer {{agentToken}}
+
+### 2.4 Get Agent by ID (ADMIN)
+GET {{baseUrl}}/api/agents/1
+Authorization: Bearer {{adminToken}}
+
+### 2.5 Get Agent by ID (AGENT)
+GET {{baseUrl}}/api/agents/1
+Authorization: Bearer {{agentToken}}
+
+### ===========================================
+### 3. AGENT FILTERING
+### ===========================================
+
+### 3.1 Get Active Agents Only
+GET {{baseUrl}}/api/agents?active=true
+Authorization: Bearer {{adminToken}}
+
+### 3.2 Get Inactive Agents Only
+GET {{baseUrl}}/api/agents?active=false
+Authorization: Bearer {{adminToken}}
+
+### 3.3 Get Agents by Specialization - Life Insurance
+GET {{baseUrl}}/api/agents?specialization=Life Insurance
+Authorization: Bearer {{agentToken}}
+
+### 3.4 Get Agents by Specialization - Health Insurance
+GET {{baseUrl}}/api/agents?specialization=Health Insurance
+Authorization: Bearer {{adminToken}}
+
+### 3.5 Get Agents by Specialization - Auto Insurance
+GET {{baseUrl}}/api/agents?specialization=Auto Insurance
+Authorization: Bearer {{agentToken}}
+
+### 3.6 Get Active Life Insurance Agents
+GET {{baseUrl}}/api/agents?active=true&specialization=Life Insurance
+Authorization: Bearer {{adminToken}}
+
+### ===========================================
+### 4. AGENT PROFILE UPDATES
+### ===========================================
+
+### 4.1 Update Own Agent Profile (AGENT)
+PUT {{baseUrl}}/api/agents/1
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+
+{
+    "name": "Jane Smith Updated",
+    "email": "jane.updated@insurance.com",
+    "phone": "+1234567899",
+    "address": "456 Updated Agent Street, Insurance City, IC 12345",
+    "licenseNumber": "LIC123456",
+    "specialization": "Life and Health Insurance",
+    "commissionRate": 0.055
+}
+
+### 4.2 Update Agent Profile (ADMIN)
+PUT {{baseUrl}}/api/agents/2
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Bob Johnson Senior",
+    "email": "bob.senior@insurance.com",
+    "phone": "+1987654322",
+    "address": "789 Updated Health Ave, Medical City, MC 67890",
+    "licenseNumber": "LIC789012",
+    "specialization": "Senior Health Insurance",
+    "commissionRate": 0.045
+}
+
+### ===========================================
+### 5. AGENT ACTIVATION/DEACTIVATION (ADMIN ONLY)
+### ===========================================
+
+### 5.1 Activate Agent (ADMIN)
+POST {{baseUrl}}/api/agents/3/activate
+Authorization: Bearer {{adminToken}}
+
+### 5.2 Deactivate Agent (ADMIN)
+POST {{baseUrl}}/api/agents/3/deactivate
+Authorization: Bearer {{adminToken}}
+
+### 5.3 Reactivate Agent (ADMIN)
+POST {{baseUrl}}/api/agents/3/activate
+Authorization: Bearer {{adminToken}}
+
+### ===========================================
+### 6. AUTHORIZATION TESTS
+### ===========================================
+
+### 6.1 USER trying to create agent (Should Fail - 403)
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "name": "Unauthorized Agent",
+    "email": "unauthorized@insurance.com",
+    "phone": "+1000000000",
+    "address": "Unauthorized Address",
+    "licenseNumber": "UNAUTH123",
+    "specialization": "Unauthorized",
+    "commissionRate": 0.10
+}
+
+### 6.2 USER trying to get all agents (Should Fail - 403)
+GET {{baseUrl}}/api/agents
+Authorization: Bearer {{userToken}}
+
+### 6.3 USER trying to get agent profile (Should Fail - 403)
+GET {{baseUrl}}/api/agents/profile
+Authorization: Bearer {{userToken}}
+
+### 6.4 USER trying to get agent by ID (Should Fail - 403)
+GET {{baseUrl}}/api/agents/1
+Authorization: Bearer {{userToken}}
+
+### 6.5 USER trying to update agent (Should Fail - 403)
+PUT {{baseUrl}}/api/agents/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "name": "Unauthorized Update",
+    "email": "unauthorized.update@insurance.com",
+    "phone": "+1000000001",
+    "address": "Unauthorized Update Address",
+    "licenseNumber": "UNAUTH456",
+    "specialization": "Unauthorized Update",
+    "commissionRate": 0.15
+}
+
+### 6.6 USER trying to activate agent (Should Fail - 403)
+POST {{baseUrl}}/api/agents/1/activate
+Authorization: Bearer {{userToken}}
+
+### 6.7 USER trying to delete agent (Should Fail - 403)
+DELETE {{baseUrl}}/api/agents/1
+Authorization: Bearer {{userToken}}
+
+### 6.8 AGENT trying to create another agent (Should Fail - 403)
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+
+{
+    "name": "Agent Created Agent",
+    "email": "agent.created@insurance.com",
+    "phone": "+1111111111",
+    "address": "Agent Created Address",
+    "licenseNumber": "AGENT123",
+    "specialization": "Agent Created",
+    "commissionRate": 0.07
+}
+
+### 6.9 AGENT trying to update another agent (Should Fail - 403)
+PUT {{baseUrl}}/api/agents/2
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+
+{
+    "name": "Agent Unauthorized Update",
+    "email": "agent.unauthorized@insurance.com",
+    "phone": "+1111111112",
+    "address": "Agent Unauthorized Address",
+    "licenseNumber": "AGENT456",
+    "specialization": "Agent Unauthorized",
+    "commissionRate": 0.08
+}
+
+### 6.10 AGENT trying to activate/deactivate another agent (Should Fail - 403)
+POST {{baseUrl}}/api/agents/2/activate
+Authorization: Bearer {{agentToken}}
+
+### 6.11 AGENT trying to delete agent (Should Fail - 403)
+DELETE {{baseUrl}}/api/agents/1
+Authorization: Bearer {{agentToken}}
+
+### ===========================================
+### 7. VALIDATION TESTS
+### ===========================================
+
+### 7.1 Create agent with missing required fields
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "email": "missing.fields@insurance.com",
+    "phone": "+1234567890"
+}
+
+### 7.2 Create agent with invalid email
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Invalid Email Agent",
+    "email": "invalid-email",
+    "phone": "+1234567890",
+    "address": "123 Invalid Email Street",
+    "licenseNumber": "LIC999999",
+    "specialization": "Invalid Email",
+    "commissionRate": 0.05
+}
+
+### 7.3 Create agent with negative commission rate
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Negative Commission Agent",
+    "email": "negative@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 Negative Street",
+    "licenseNumber": "LIC888888",
+    "specialization": "Negative Commission",
+    "commissionRate": -0.05
+}
+
+### 7.4 Create agent with commission rate over 100%
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "High Commission Agent",
+    "email": "highcommission@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 High Commission Street",
+    "licenseNumber": "LIC777777",
+    "specialization": "High Commission",
+    "commissionRate": 1.5
+}
+
+### 7.5 Create agent with empty name
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "",
+    "email": "empty.name@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 Empty Name Street",
+    "licenseNumber": "LIC666666",
+    "specialization": "Empty Name",
+    "commissionRate": 0.05
+}
+
+### 7.6 Create agent with duplicate license number
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Duplicate License Agent",
+    "email": "duplicate.license@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 Duplicate License Street",
+    "licenseNumber": "LIC123456",
+    "specialization": "Duplicate License",
+    "commissionRate": 0.05
+}
+
+### 7.7 Create agent with duplicate email
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Duplicate Email Agent",
+    "email": "jane.smith@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 Duplicate Email Street",
+    "licenseNumber": "LIC555555",
+    "specialization": "Duplicate Email",
+    "commissionRate": 0.05
+}
+
+### ===========================================
+### 8. AUTHENTICATION TESTS
+### ===========================================
+
+### 8.1 Access without token (Should Fail - 401)
+GET {{baseUrl}}/api/agents
+
+### 8.2 Create agent without token (Should Fail - 401)
+POST {{baseUrl}}/api/agents
+Content-Type: application/json
+
+{
+    "name": "No Token Agent",
+    "email": "no.token@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 No Token Street",
+    "licenseNumber": "LIC444444",
+    "specialization": "No Token",
+    "commissionRate": 0.05
+}
+
+### 8.3 Access with invalid token (Should Fail - 401)
+GET {{baseUrl}}/api/agents
+Authorization: Bearer invalid.jwt.token
+
+### 8.4 Get agent profile without token (Should Fail - 401)
+GET {{baseUrl}}/api/agents/profile
+
+### ===========================================
+### 9. EDGE CASES
+### ===========================================
+
+### 9.1 Get non-existent agent (Should Fail - 404)
+GET {{baseUrl}}/api/agents/999
+Authorization: Bearer {{adminToken}}
+
+### 9.2 Update non-existent agent (Should Fail - 404)
+PUT {{baseUrl}}/api/agents/999
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Non-existent Agent Update",
+    "email": "nonexistent.update@insurance.com",
+    "phone": "+1234567890",
+    "address": "123 Non-existent Street",
+    "licenseNumber": "LIC333333",
+    "specialization": "Non-existent",
+    "commissionRate": 0.05
+}
+
+### 9.3 Activate non-existent agent (Should Fail - 404)
+POST {{baseUrl}}/api/agents/999/activate
+Authorization: Bearer {{adminToken}}
+
+### 9.4 Deactivate non-existent agent (Should Fail - 404)
+POST {{baseUrl}}/api/agents/999/deactivate
+Authorization: Bearer {{adminToken}}
+
+### 9.5 Delete non-existent agent (Should Fail - 404)
+DELETE {{baseUrl}}/api/agents/999
+Authorization: Bearer {{adminToken}}
+
+### 9.6 Create agent with extremely long values
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Long Name That Exceeds Normal Limits",
+    "email": "verylongemailaddressthatmightexceedvalidationlimits@verylongdomainthatmightnotbevalid.insurance.com",
+    "phone": "+123456789012345678901234567890",
+    "address": "Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Long Address That Exceeds Normal Limits And Might Cause Validation Issues",
+    "licenseNumber": "LIC222222222222222222222222222222222222222222222222",
+    "specialization": "Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Very Long Specialization",
+    "commissionRate": 0.05
+}
+
+### ===========================================
+### 10. BUSINESS LOGIC TESTS
+### ===========================================
+
+### 10.1 Activate already active agent (Should handle gracefully)
+POST {{baseUrl}}/api/agents/1/activate
+Authorization: Bearer {{adminToken}}
+
+### 10.2 Deactivate already inactive agent (Should handle gracefully)
+POST {{baseUrl}}/api/agents/3/deactivate
+Authorization: Bearer {{adminToken}}
+
+### 10.3 Update agent commission rate to maximum allowed
+PUT {{baseUrl}}/api/agents/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "Jane Smith",
+    "email": "jane.smith@insurance.com",
+    "phone": "+1234567890",
+    "address": "456 Agent Street, Insurance City, IC 12345",
+    "licenseNumber": "LIC123456",
+    "specialization": "Life Insurance",
+    "commissionRate": 0.20
+}
+
+### ===========================================
+### 11. ADMIN-ONLY OPERATIONS
+### ===========================================
+
+### 11.1 Delete Agent (ADMIN ONLY)
+DELETE {{baseUrl}}/api/agents/2
+Authorization: Bearer {{adminToken}}
+
+### 11.2 Create High Commission Agent (ADMIN)
+POST {{baseUrl}}/api/agents
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "name": "High Value Agent",
+    "email": "high.value@insurance.com",
+    "phone": "+1999888777",
+    "address": "999 High Value Street, Premium City, PC 99999",
+    "licenseNumber": "LIC999999",
+    "specialization": "Premium Insurance Products",
+    "commissionRate": 0.15
+}
+
+### 11.3 Bulk Agent Status Change (ADMIN) - Deactivate all agents with low performance
+# Note: This would require a custom endpoint for bulk operations
+# For now, individual deactivation calls can be made 
